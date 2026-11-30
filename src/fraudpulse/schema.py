@@ -12,17 +12,17 @@ class TransactionEvent(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    schema_version: int = 1
+    schema_version: Literal[1] = 1
     transaction_id: UUID
-    account_id: str
+    account_id: str = Field(min_length=1)
     event_time: AwareDatetime
-    amount_minor: int = Field(gt=0)
+    amount_minor: int = Field(gt=0, strict=True)
     currency: Literal["INR"]
     merchant_descriptor: str
     country: str = Field(pattern=r"^[A-Z]{2}$")
     lat: float = Field(ge=-90, le=90)
     lon: float = Field(ge=-180, le=180)
-    device_id: str
+    device_id: str = Field(min_length=1)
 
     @field_validator("event_time")
     @classmethod
