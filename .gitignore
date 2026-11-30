@@ -28,3 +28,6 @@ spark-warehouse/
 .idea/
 .vscode/
 Thumbs.db
+
+# Generated datasets and held-back answer files (reproducible from a seed)
+data/
