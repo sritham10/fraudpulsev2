@@ -2,34 +2,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from fakes import FakeProducer
 from fraudpulse.producer.generator import generate_dataset
 from fraudpulse.producer.kafka_publisher import publish
 from fraudpulse.producer.wire import decode
 
 START = datetime(2026, 12, 1, tzinfo=UTC)
-
-
-class FakeProducer:
-    """Stands in for the Kafka producer, so the sending logic is tested without a broker."""
-
-    def __init__(self, buffer_full_once=False, delivery_error=None, unsent=0):
-        self.buffer_full_once = buffer_full_once
-        self.delivery_error = delivery_error
-        self.unsent = unsent
-        self.sent = []
-
-    def produce(self, topic, key, value, on_delivery):
-        if self.buffer_full_once:
-            self.buffer_full_once = False
-            raise BufferError("local queue is full")
-        self.sent.append((topic, key, value))
-        on_delivery(self.delivery_error, None)
-
-    def poll(self, timeout):
-        return 0
-
-    def flush(self, timeout):
-        return self.unsent
 
 
 def events():
